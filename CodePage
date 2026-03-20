@@ -1,0 +1,67 @@
+import csv
+
+INPUT_FILE = "sample_data.csv"
+OUTPUT_FILE = "cleaned_data.csv"
+
+
+def read_data(file_path):
+    with open(file_path, newline='', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        return list(reader)
+
+
+def remove_duplicates(data):
+    seen = set()
+    unique_data = []
+
+    for row in data:
+        identifier = tuple(row.items())
+        if identifier not in seen:
+            seen.add(identifier)
+            unique_data.append(row)
+
+    return unique_data
+
+
+def clean_missing_values(data):
+    for row in data:
+        for key, value in row.items():
+            if value == "":
+                row[key] = "N/A"
+    return data
+
+
+def filter_data(data):
+    # Example: keep only rows where age > 20
+    filtered = []
+    for row in data:
+        try:
+            if int(row["age"]) > 20:
+                filtered.append(row)
+        except:
+            continue
+    return filtered
+
+
+def write_data(data, file_path):
+    if not data:
+        return
+
+    with open(file_path, "w", newline='', encoding='utf-8') as file:
+        writer = csv.DictWriter(file, fieldnames=data[0].keys())
+        writer.writeheader()
+        writer.writerows(data)
+
+
+def main():
+    data = read_data(INPUT_FILE)
+    data = remove_duplicates(data)
+    data = clean_missing_values(data)
+    data = filter_data(data)
+    write_data(data, OUTPUT_FILE)
+
+    print("Data cleaned and saved to", OUTPUT_FILE)
+
+
+if __name__ == "__main__":
+    main()
